@@ -93,6 +93,8 @@ The `flake.nix` defines two primary configuration sets:
 
 This documentation helps prevent configuration errors and API mismatches. When in doubt about available options, check the JSON files before making changes.
 
+**MCP Server**: The `nixos` MCP server (`mcp-nixos`) is configured and available. Prefer using its `nix` tool to search packages and options in real time — it queries 130,000+ packages and 23,000+ NixOS options live and is more accurate than the static JSON files. Use it before adding packages or setting options to verify names and available attributes.
+
 ### Important Patterns
 
 1. **Dual Package Sets**: The configuration uses both stable (`pkgs-stable`) and regular (`pkgs`) nixpkgs channels. The main channel is `release-25.11`.

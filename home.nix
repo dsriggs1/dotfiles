@@ -65,7 +65,7 @@
       # Editors & IDEs
       # vscode - installed via programs.vscode in ./user/app/vscode/vscode.nix
       # neovim - installed via nixvim module in ./neovim/nixvim.nix
-      jetbrains.pycharm-community-src
+      jetbrains.pycharm-oss
 
       # Terminals
       # alacritty - installed via programs.alacritty.enable in home.nix
@@ -78,7 +78,7 @@
       eza
       fzf
       btop
-      neofetch
+      fastfetch
       pfetch
       figlet
       gum
@@ -146,6 +146,7 @@
 
       # Networking & remote
       expressvpn
+      protonvpn-gui
       freerdp # Remote desktop
       deskflow # Input sharing
 
@@ -158,6 +159,7 @@
 
       # AI/productivity
       claude-code
+      mcp-nixos
 
       # Neovim plugins
       vimPlugins.plenary-nvim
@@ -173,6 +175,15 @@
       inputs.kwin-effects-better-blur-dx.packages.${pkgs.system}.default # Wayland
       inputs.kwin-effects-better-blur-dx.packages.${pkgs.system}.x11 # X11
     ];
+
+  home.file.".claude/settings.json".text = builtins.toJSON {
+    mcpServers = {
+      nixos = {
+        command = "mcp-nixos";
+        args = [];
+      };
+    };
+  };
 
   home.file.".config/stylix/wallpaper".source = config.stylix.image;
 
