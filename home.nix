@@ -145,7 +145,6 @@
       pcloud
 
       # Networking & remote
-      expressvpn
       protonvpn-gui
       freerdp # Remote desktop
       deskflow # Input sharing

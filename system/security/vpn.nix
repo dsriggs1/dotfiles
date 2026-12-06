@@ -1,22 +1,17 @@
-{...}: {
-  services.expressvpn = {
-    enable = true;
-  };
+{pkgs, ...}: {
+  # ExpressVPN deprecated — replaced by gluetun container in system/app/jellyfin.nix
+  # services.expressvpn = {
+  #   enable = true;
+  # };
 
-  # Fix: Ensure expressvpn starts after impermanence bind mount
-  # and stops cleanly before unmounting during shutdown
-  systemd.services.expressvpn = {
-    # Startup ordering: wait for mount to be ready
-    requires = ["var-lib-expressvpn.mount"];
-    after = ["var-lib-expressvpn.mount" "network-online.target"];
+  # environment.systemPackages = [pkgs.expressvpn];
 
-    # Shutdown ordering: stop before filesystems are unmounted
-    # This ensures activation data is properly flushed to disk
-    before = ["umount.target"];
-
-    # Give service time to clean up and flush data during shutdown
-    serviceConfig = {
-      TimeoutStopSec = 10;
-    };
-  };
+  # systemd.services.expressvpn = {
+  #   requires = ["var-lib-expressvpn.mount"];
+  #   after = ["var-lib-expressvpn.mount" "network-online.target"];
+  #   before = ["umount.target"];
+  #   serviceConfig = {
+  #     TimeoutStopSec = 10;
+  #   };
+  # };
 }
