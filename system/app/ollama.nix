@@ -1,7 +1,7 @@
-{...}: {
+{pkgs, ...}: {
   services.ollama = {
     enable = true;
-    acceleration = "rocm"; # Use AMD Radeon 780M GPU acceleration
+    package = pkgs.ollama-rocm; # Use AMD Radeon 780M GPU acceleration
     # Ollama will be available at http://localhost:11434
   };
 
