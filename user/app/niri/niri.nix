@@ -218,7 +218,7 @@
 
     # Window rules
     window-rules = [
-      # Global rounded corners for all windows
+      # Global rounded corners and transparency for all windows
       {
         geometry-corner-radius = {
           top-left = 12.0;
@@ -227,8 +227,9 @@
           bottom-right = 12.0;
         };
         clip-to-geometry = true;
+        opacity = 0.7;
       }
-      # Terminal transparency
+      # Terminal transparency (overrides global 0.7)
       {
         matches = [{app-id = "^Alacritty$";}];
         opacity = 0.9;
@@ -240,6 +241,7 @@
       {
         matches = [{app-id = "^org.qalculate.qalculate-gtk$";}];
         default-column-width = {proportion = 0.33333;};
+        opacity = 1.0;
       }
       {
         matches = [{title = "Picture-in-Picture";}];
@@ -263,23 +265,23 @@
       slowdown = 2.0;  # Slow down all animations to half speed
 
       workspace-switch = {
-        spring = {
-          damping-ratio = 0.8;  # Some bounce!
+        kind.spring = {
+          damping-ratio = 0.8;
           stiffness = 800;
           epsilon = 0.0001;
         };
       };
 
       window-movement = {
-        spring = {
-          damping-ratio = 0.7;  # Even more bounce
+        kind.spring = {
+          damping-ratio = 0.7;
           stiffness = 700;
           epsilon = 0.0001;
         };
       };
 
       horizontal-view-movement = {
-        spring = {
+        kind.spring = {
           damping-ratio = 0.8;
           stiffness = 800;
           epsilon = 0.0001;
@@ -287,7 +289,7 @@
       };
 
       window-open = {
-        spring = {
+        kind.spring = {
           damping-ratio = 0.75;
           stiffness = 900;
           epsilon = 0.0001;
@@ -295,7 +297,7 @@
       };
 
       window-close = {
-        spring = {
+        kind.spring = {
           damping-ratio = 0.75;
           stiffness = 900;
           epsilon = 0.0001;
