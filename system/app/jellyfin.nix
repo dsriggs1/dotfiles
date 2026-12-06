@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   ########################################
   # Shared folders & permissions
   ########################################
@@ -14,8 +14,7 @@
     "prowlarr"
     "radarr"
     "sonarr"
-    "qbittorrent"
-    "jellyseerr"
+    # "qbittorrent" # replaced by linuxserver container running as PUID=1000/PGID=997
     "bazarr"
   ];
 
@@ -32,6 +31,7 @@
     "d /srv/downloads/completed 0775 sean media - -"
     "d /srv/backups 0775 sean media - -"
     "d /srv/backups/configs 0775 sean media - -"
+    "d /var/lib/dispatcharr 0775 root root - -"
   ];
 
   ########################################
@@ -73,17 +73,87 @@
     group = "media";
   };
 
-  services.qbittorrent = {
-    enable = true; # Web UI on 8080 by default
-    openFirewall = true;
-    user = "qbittorrent";
-    group = "media";
-  };
+  # services.qbittorrent = {
+  #   enable = true; # Web UI on 8080 by default
+  #   openFirewall = true;
+  #   user = "qbittorrent";
+  #   group = "media";
+  # };
+  # Replaced by gluetun + qbittorrent OCI containers below
 
-  services.jellyseerr = {
+  services.seerr = {
     enable = true;
     openFirewall = true;
     # Port 5055 by default
+  };
+
+  ########################################
+  # OCI Containers
+  ########################################
+  virtualisation.oci-containers.containers = {
+    dispatcharr = {
+      image = "ghcr.io/dispatcharr/dispatcharr:latest";
+      ports = ["9191:9191"];
+      volumes = ["/var/lib/dispatcharr:/data"];
+      environment = {
+        DISPATCHARR_ENV = "aio";
+      };
+      autoStart = true;
+    };
+
+    gluetun = {
+      image = "qmcgaw/gluetun:latest";
+      extraOptions = [
+        "--cap-add=NET_ADMIN"
+        "--device=/dev/net/tun:/dev/net/tun"
+      ];
+      ports = [
+        "8080:8080"
+        "6881:6881"
+        "6881:6881/udp"
+      ];
+      environment = {
+        VPN_SERVICE_PROVIDER = "protonvpn";
+        VPN_TYPE = "wireguard";
+        SERVER_COUNTRIES = "United States";
+        FIREWALL_OUTBOUND_SUBNETS = "192.168.0.0/16";
+      };
+      environmentFiles = ["/var/lib/gluetun/credentials.env"];
+      volumes = ["/var/lib/gluetun:/gluetun"];
+      autoStart = true;
+    };
+
+    qbittorrent = {
+      image = "lscr.io/linuxserver/qbittorrent:latest";
+      dependsOn = ["gluetun"];
+      extraOptions = ["--network=container:gluetun"];
+      volumes = [
+        "/var/lib/qBittorrent:/config"
+        "/srv/downloads:/downloads"
+        "/srv/media:/media"
+      ];
+      environment = {
+        PUID = "1000";
+        PGID = "997";
+        TZ = "America/New_York";
+        WEBUI_PORT = "8080";
+      };
+      autoStart = true;
+    };
+  };
+
+  ########################################
+  # mDNS — advertise nixos.local on all active interfaces
+  ########################################
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      addresses = true;
+      domain = true;
+    };
   };
 
   ########################################
@@ -95,13 +165,14 @@
     7878 # Radarr
     8989 # Sonarr
     6767 # Bazarr
-    5055 # Jellyseerr
+    5055 # Seerr
     8080 # qBittorrent WebUI
+    6881 # qBittorrent BitTorrent (TCP)
+    9191 # Dispatcharr
   ];
-
-  # If you want to use qBittorrent's default bittorrent ports:
-  # networking.firewall.allowedTCPPorts = config.networking.firewall.allowedTCPPorts ++ [ 6881 ];
-  # networking.firewall.allowedUDPPorts = [ 6881 ];
+  networking.firewall.allowedUDPPorts = [
+    6881 # qBittorrent BitTorrent (DHT/uTP)
+  ];
 
   ########################################
   # Systemd Service Dependencies
@@ -110,5 +181,20 @@
   systemd.services.jellyfin = {
     after = ["sonarr.service" "radarr.service"];
     wants = ["sonarr.service" "radarr.service"];
+  };
+
+  # Block suspend while Jellyfin is running so the server stays reachable
+  # regardless of idle timers, lid close, or DE power management.
+  # Releasing happens automatically when jellyfin.service stops.
+  systemd.services.jellyfin-sleep-inhibit = {
+    description = "Prevent sleep while Jellyfin is running";
+    bindsTo = ["jellyfin.service"];
+    after = ["jellyfin.service"];
+    wantedBy = ["multi-user.target"];
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${pkgs.systemd}/bin/systemd-inhibit --what=sleep --who=Jellyfin --why='Jellyfin media server is running' --mode=block ${pkgs.coreutils}/bin/sleep infinity";
+      Restart = "on-failure";
+    };
   };
 }
