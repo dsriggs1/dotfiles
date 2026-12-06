@@ -26,6 +26,13 @@ sudo nixos-rebuild test --flake .#nixos
 sudo nixos-rebuild boot --flake .#nixos
 ```
 
+> **Claude**: You do NOT have sudo access. Never run `sudo nixos-rebuild` commands.
+> To verify a configuration change builds correctly, always use:
+> ```bash
+> nixos-rebuild build --flake .#nixos
+> ```
+> This compiles the config without activating it and requires no sudo. It is the only rebuild command you should run autonomously.
+
 ### Update Flake Inputs
 ```bash
 # Update all flake inputs
@@ -97,7 +104,7 @@ This documentation helps prevent configuration errors and API mismatches. When i
 
 ### Important Patterns
 
-1. **Dual Package Sets**: The configuration uses both stable (`pkgs-stable`) and regular (`pkgs`) nixpkgs channels. The main channel is `release-25.11`.
+1. **Dual Package Sets**: The configuration uses both stable (`pkgs-stable`) and regular (`pkgs`) nixpkgs channels. The main channel is `release-26.05`.
 
 2. **Modular Imports**: Both system and user configurations use modular imports. When adding new functionality, create a separate `.nix` file and import it in the appropriate parent configuration.
 
