@@ -53,12 +53,17 @@
   nix.settings.accept-flake-config = true;
 
   # Allow your user to use binary caches configured in flakes
-  nix.settings.trusted-users = [ "root" "sean" ];
+  nix.settings.trusted-users = ["root" "sean"];
 
   # Set the interval for automatic garbage collection (e.g., weekly)
   nix.gc.automatic = true;
   nix.gc.dates = "daily";
   nix.gc.options = "--delete-older-than 7d";
+
+  # Allow insecure packages (temporary - EOL Electron version)
+  nixpkgs.config.permittedInsecurePackages = [
+    "electron-38.8.4"
+  ];
 
   # Adding automatic upgrades of the system
   #   system.autoUpgrade = {
