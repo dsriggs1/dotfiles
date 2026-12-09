@@ -93,7 +93,8 @@
   virtualisation.oci-containers.containers = {
     dispatcharr = {
       image = "ghcr.io/dispatcharr/dispatcharr:latest";
-      ports = ["9191:9191"];
+      dependsOn = ["gluetun"];
+      extraOptions = ["--network=container:gluetun"];
       volumes = ["/var/lib/dispatcharr:/data"];
       environment = {
         DISPATCHARR_ENV = "aio";
@@ -111,9 +112,12 @@
         "8080:8080"
         "6881:6881"
         "6881:6881/udp"
+        "9191:9191"
+        "8888:8888"
       ];
       environment = {
         VPN_SERVICE_PROVIDER = "protonvpn";
+        HTTPPROXY = "on";
         VPN_TYPE = "wireguard";
         SERVER_COUNTRIES = "United States";
         FIREWALL_OUTBOUND_SUBNETS = "192.168.0.0/16";

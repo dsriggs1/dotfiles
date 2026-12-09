@@ -13,6 +13,18 @@
         ];
         settings = {
           "browser.toolbars.bookmarks.visibility" = "always";
+
+          # Route all traffic through Gluetun's HTTP proxy
+          "network.proxy.type" = 1;
+          "network.proxy.http" = "127.0.0.1";
+          "network.proxy.http_port" = 8888;
+          "network.proxy.ssl" = "127.0.0.1";
+          "network.proxy.ssl_port" = 8888;
+          # Exclude local services from the proxy
+          "network.proxy.no_proxies_on" = "localhost, 127.0.0.1";
+
+          # Prevent WebRTC from leaking real IP
+          "media.peerconnection.enabled" = false;
         };
         bookmarks = {
           force = true;
