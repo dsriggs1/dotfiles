@@ -4,3 +4,6 @@ result-*
 
 # VM disk images
 *.qcow2
+
+# Claude Code personal settings
+.claude/settings.local.json

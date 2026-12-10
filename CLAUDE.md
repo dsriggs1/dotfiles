@@ -42,6 +42,14 @@ nix flake update
 nix flake lock --update-input nixpkgs
 ```
 
+### Release Upgrades (e.g. 26.11 → 27.05)
+
+> **Claude**: Use the `nixos-upgrade` skill (`.claude/skills/nixos-upgrade/SKILL.md`) for any release upgrade or "what will break next release" question. Key rules:
+> - Never do a release upgrade with a single `nix flake update`. Bump in stages (nixpkgs + home-manager → stylix + nixvim → everything else) and build after each stage.
+> - Do release upgrades on an `upgrade/<version>` branch.
+> - Before upgrading, run the skill's **preflight**: dry-run eval with `--override-input` against the next release branches (never writes `flake.lock`) and check upstream release notes for items that affect this config.
+> - Evaluation warnings on the current release are tomorrow's errors. Fix them during routine updates, not at release time.
+
 ### Format Nix Files
 ```bash
 # Format all Nix files using alejandra
