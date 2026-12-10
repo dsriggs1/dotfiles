@@ -4,7 +4,6 @@
   lib,
   userSettings,
   keybindings,
-  pkgs-stable,
   pkgs-unstable,
   inputs,
   isNixOS,
@@ -156,14 +155,14 @@
       claude-code
       mcp-nixos
 
+      # Qtile
+      python3Packages.qtile-extras
+
       # Neovim plugins
       vimPlugins.plenary-nvim
 
       # GitHub SSH setup script
       (writeShellScriptBin "setup-github-ssh" (builtins.readFile ./scripts/setup-github-ssh.sh))
-    ])
-    ++ (with pkgs-stable; [
-      python3Packages.qtile-extras
     ])
     ++ [
       inputs.kwin-effects-better-blur-dx.packages.${pkgs.stdenv.hostPlatform.system}.default # Wayland

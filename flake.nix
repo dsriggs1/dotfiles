@@ -121,12 +121,6 @@
 
     keybindings = import ./settings/keybindings.nix;
 
-    # Define pkgs-stable once for reuse
-    pkgs-stable = import nixpkgs {
-      system = systemSettings.system;
-      config.allowUnfree = true;
-    };
-
     # Define pkgs-unstable for packages not available in stable
     pkgs-unstable = import nixpkgs-unstable {
       system = systemSettings.system;
@@ -139,7 +133,7 @@
     nixosConfigurations.${systemSettings.hostname} = nixpkgs.lib.nixosSystem {
       system = systemSettings.system;
       specialArgs = {
-        inherit systemSettings userSettings keybindings pkgs-stable pkgs-unstable inputs;
+        inherit systemSettings userSettings keybindings pkgs-unstable inputs;
         #nur = import nur {
         #system = systemSettings.system;
         #config.allowUnfree = true;
@@ -165,7 +159,7 @@
           #   home-manager.extraSpecialArgs = specialArgs;
 
           home-manager.extraSpecialArgs = {
-            inherit inputs userSettings keybindings pkgs-stable pkgs-unstable;
+            inherit inputs userSettings keybindings pkgs-unstable;
             isNixOS = true;
           };
 
@@ -188,7 +182,7 @@
     homeConfigurations.${userSettings.username} = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.${systemSettings.system};
       extraSpecialArgs = {
-        inherit inputs userSettings keybindings pkgs-stable pkgs-unstable;
+        inherit inputs userSettings keybindings pkgs-unstable;
         isNixOS = false;
       };
       modules = [

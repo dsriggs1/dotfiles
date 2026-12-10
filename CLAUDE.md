@@ -104,7 +104,7 @@ This documentation helps prevent configuration errors and API mismatches. When i
 
 ### Important Patterns
 
-1. **Dual Package Sets**: The configuration uses both stable (`pkgs-stable`) and regular (`pkgs`) nixpkgs channels. The main channel is `release-26.05`.
+1. **Dual Package Sets**: The system uses `pkgs` from the `nixpkgs` input (main channel `release-26.11`). `pkgs-unstable` (from `nixpkgs-unstable`) is passed via specialArgs for packages that need newer versions than the release provides.
 
 2. **Modular Imports**: Both system and user configurations use modular imports. When adding new functionality, create a separate `.nix` file and import it in the appropriate parent configuration.
 

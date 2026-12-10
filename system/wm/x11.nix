@@ -1,6 +1,5 @@
 {
   pkgs,
-  pkgs-stable,
   lib,
   ...
 }:
@@ -16,8 +15,8 @@
     };
     windowManager.qtile = {
       enable = true;
-      extraPackages = python312Packages:
-        with pkgs-stable.python312Packages; [
+      extraPackages = python3Packages:
+        with python3Packages; [
           # qtile-extras
         ];
     };
