@@ -1,5 +1,6 @@
 {
   pkgs,
+  pkgs-unstable,
   lib,
   inputs,
   ...
@@ -8,7 +9,7 @@
   # Trying unstable version to avoid build failures in stable
   programs.niri = {
     enable = true;
-    package = inputs.niri.packages.${pkgs.system}.niri-unstable;
+    package = pkgs-unstable.niri;
   };
 
   # Enable required services for niri

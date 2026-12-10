@@ -32,9 +32,6 @@
     ./user/app/dms/dms.nix
   ];
 
-  # Allow unfree packages (needed for VSCode, etc.)
-  nixpkgs.config.allowUnfree = true;
-
   home.username = userSettings.username;
   home.homeDirectory = userSettings.homeDir;
 
@@ -65,7 +62,7 @@
       # Editors & IDEs
       # vscode - installed via programs.vscode in ./user/app/vscode/vscode.nix
       # neovim - installed via nixvim module in ./neovim/nixvim.nix
-      jetbrains.pycharm-oss
+      jetbrains.pycharm
 
       # Terminals
       # alacritty - installed via programs.alacritty.enable in home.nix
@@ -132,7 +129,6 @@
       xfce.xfce4-power-manager
       xfce.tumbler
       pavucontrol # Audio control
-      nitrogen # Wallpaper setter
       qalculate-gtk # Calculator
 
       # KDE/compositor effects
@@ -167,12 +163,10 @@
       (writeShellScriptBin "setup-github-ssh" (builtins.readFile ./scripts/setup-github-ssh.sh))
     ])
     ++ (with pkgs-stable; [
-      mycli # MySQL client
       python3Packages.qtile-extras
     ])
     ++ [
       inputs.kwin-effects-better-blur-dx.packages.${pkgs.system}.default # Wayland
-      inputs.kwin-effects-better-blur-dx.packages.${pkgs.system}.x11 # X11
     ];
 
   home.file.".claude/settings.json".text = builtins.toJSON {

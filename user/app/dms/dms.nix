@@ -3,7 +3,6 @@
   pkgs-unstable,
   config,
   userSettings,
-  inputs,
   ...
 }: {
   # DankMaterialShell - Complete desktop shell for Wayland compositors
@@ -16,9 +15,6 @@
     # DMS will be started via compositor autostart (exec-once in Hyprland)
     systemd.enable = false;
     systemd.restartIfChanged = false;
-
-    # System monitoring backend package
-    dgop.package = inputs.dgop.packages.${pkgs.system}.default;
 
     # Core features
     enableSystemMonitoring = true; # CPU, Memory, Temperature monitoring

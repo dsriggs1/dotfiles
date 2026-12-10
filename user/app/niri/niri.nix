@@ -1,11 +1,13 @@
 {
   pkgs,
+  pkgs-unstable,
   lib,
   config,
   keybindings,
   ...
 }: {
   # Enable niri window manager
+  programs.niri.package = pkgs-unstable.niri;
   programs.niri.settings = {
     # Input configuration
     input = {
@@ -262,7 +264,7 @@
 
     # Animations - playful, bouncy configuration
     animations = {
-      slowdown = 2.0;  # Slow down all animations to half speed
+      slowdown = 2.0; # Slow down all animations to half speed
 
       workspace-switch = {
         kind.spring = {

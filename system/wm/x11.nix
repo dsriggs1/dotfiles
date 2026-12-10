@@ -22,6 +22,7 @@
     #desktopManager.xfce.enable = true;
     desktopManager.plasma6.enable = true;
     displayManager = {
+      defaultSession = lib.mkForce "niri";
       # sessionCommands moved to system/hardware/autorandr.nix
       # This allows autorandr to handle display configuration across all WMs/DEs
       sddm = {
