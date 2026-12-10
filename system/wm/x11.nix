@@ -10,8 +10,10 @@
     enable = true;
     videoDrivers = ["displaylink" "modesetting"];
     dpi = 96;
-    layout = "us";
-    xkbVariant = "";
+    xkb = {
+      layout = "us";
+      variant = "";
+    };
     windowManager.qtile = {
       enable = true;
       extraPackages = python312Packages:
@@ -20,25 +22,27 @@
         ];
     };
     #desktopManager.xfce.enable = true;
-    desktopManager.plasma6.enable = true;
-    displayManager = {
-      defaultSession = lib.mkForce "niri";
-      # sessionCommands moved to system/hardware/autorandr.nix
-      # This allows autorandr to handle display configuration across all WMs/DEs
-      sddm = {
-        # background = "/etc/nixos/background/default.jpg";
-        enable = true;
+    # sessionCommands moved to system/hardware/autorandr.nix
+    # This allows autorandr to handle display configuration across all WMs/DEs
+  };
 
-        #Slick greeter configuration
-        #  greeters.slick = {
-        #   enable = true;
-        #  theme.name = "Adwaita";
+  services.desktopManager.plasma6.enable = true;
 
-        # extraConfig = ''
-        #    user-background = false
-        #'';
-        # };
-      };
+  services.displayManager = {
+    defaultSession = lib.mkForce "niri";
+    sddm = {
+      # background = "/etc/nixos/background/default.jpg";
+      enable = true;
+
+      #Slick greeter configuration
+      #  greeters.slick = {
+      #   enable = true;
+      #  theme.name = "Adwaita";
+
+      # extraConfig = ''
+      #    user-background = false
+      #'';
+      # };
     };
   };
 }

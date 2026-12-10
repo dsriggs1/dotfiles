@@ -15,7 +15,7 @@
   # This ensures DisplayLink adapters are initialized properly
   services.xserver.displayManager.sessionCommands = ''
     # Set DisplayLink provider output source
-    ${pkgs.xorg.xrandr}/bin/xrandr --setprovideroutputsource 2 0 2>/dev/null || true
+    ${pkgs.xrandr}/bin/xrandr --setprovideroutputsource 2 0 2>/dev/null || true
 
     # Run autorandr to detect and configure displays
     ${pkgs.autorandr}/bin/autorandr --change --default default

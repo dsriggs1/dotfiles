@@ -125,6 +125,8 @@ in {
   };
 
   programs.nushell = {
+    # Pin legacy default (changed in home-manager 26.11)
+    loadSessionVariables = false;
     enable = true;
     #configFile.source = ./../config.nu;
     environmentVariables = {

@@ -10,8 +10,8 @@
   # User applications and CLI tools are managed in home.nix for portability
   environment.systemPackages = with pkgs; [
     # Display server & session management
-    xorg.xorgserver
-    xorg.xinit
+    xorg-server
+    xinit
     lightdm
 
     # System services & daemons

@@ -1,4 +1,4 @@
-{...}: {
+{inputs, ...}: {
   imports = [
     ./options.nix
     ./keymaps.nix
@@ -25,6 +25,8 @@
   programs.nixvim = {
     enable = true;
     nixpkgs.config.allowUnfree = true;
+    # Explicitly use the system nixpkgs (nixvim input follows it)
+    nixpkgs.source = inputs.nixpkgs;
 
     globals.mapleader = " ";
 

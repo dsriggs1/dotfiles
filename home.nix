@@ -46,7 +46,7 @@
       then pkgs.alacritty
       else
         pkgs.writeShellScriptBin "alacritty" ''
-          exec ${inputs.nixgl.packages.${pkgs.system}.nixGLIntel}/bin/nixGLIntel \
+          exec ${inputs.nixgl.packages.${pkgs.stdenv.hostPlatform.system}.nixGLIntel}/bin/nixGLIntel \
             ${pkgs.alacritty}/bin/alacritty "$@"
         '';
   };
@@ -62,7 +62,7 @@
       # Editors & IDEs
       # vscode - installed via programs.vscode in ./user/app/vscode/vscode.nix
       # neovim - installed via nixvim module in ./neovim/nixvim.nix
-      jetbrains.pycharm
+      pycharm
 
       # Terminals
       # alacritty - installed via programs.alacritty.enable in home.nix
@@ -83,8 +83,8 @@
       wl-clipboard # Wayland clipboard tool
 
       # File managers & utilities
-      xfce.thunar
-      xfce.mousepad
+      thunar
+      mousepad
       yazi
 
       # Media players
@@ -126,8 +126,8 @@
       pywal # Theming
       inotify-tools
       xautolock
-      xfce.xfce4-power-manager
-      xfce.tumbler
+      xfce4-power-manager
+      tumbler
       pavucontrol # Audio control
       qalculate-gtk # Calculator
 
@@ -141,7 +141,7 @@
       pcloud
 
       # Networking & remote
-      protonvpn-gui
+      proton-vpn
       freerdp # Remote desktop
       deskflow # Input sharing
 
@@ -166,7 +166,7 @@
       python3Packages.qtile-extras
     ])
     ++ [
-      inputs.kwin-effects-better-blur-dx.packages.${pkgs.system}.default # Wayland
+      inputs.kwin-effects-better-blur-dx.packages.${pkgs.stdenv.hostPlatform.system}.default # Wayland
     ];
 
   home.file.".claude/settings.json".text = builtins.toJSON {
@@ -197,6 +197,8 @@
   };
 
   xdg.userDirs.enable = true;
+  # Pin legacy default (changed in home-manager 26.05)
+  xdg.userDirs.setSessionVariables = true;
 
   xdg.userDirs.createDirectories = true;
 
@@ -209,9 +211,9 @@
     #  books = "$HOME/Books";
 
     extraConfig = {
-      XDG_BOOKS_DIR = "$HOME/Books";
-      XDG_GITHUB_DIR = "$HOME/Github";
-      XDG_OBSIDIAN_DIR = "$HOME/Documents/Obsidian-Vaults";
+      BOOKS = "$HOME/Books";
+      GITHUB = "$HOME/Github";
+      OBSIDIAN = "$HOME/Documents/Obsidian-Vaults";
     };
   };
 

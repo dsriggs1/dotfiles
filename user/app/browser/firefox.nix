@@ -3,11 +3,15 @@
   inputs,
   ...
 }: {
+  stylix.targets.firefox.profileNames = ["default"];
+
   programs.firefox = {
+    # Pin legacy default (changed in home-manager 26.05)
+    configPath = ".mozilla/firefox";
     enable = true;
     profiles = {
       default = {
-        extensions.packages = with inputs.firefox-addons.packages.${pkgs.system}; [
+        extensions.packages = with inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system}; [
           ublock-origin
           istilldontcareaboutcookies
         ];

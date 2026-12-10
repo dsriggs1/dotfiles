@@ -16,6 +16,8 @@
 
   wayland.windowManager.hyprland = {
     enable = true;
+    # Pin legacy default (changed in home-manager 26.05)
+    configType = "hyprlang";
     xwayland.enable = true;
     systemd.enable = true;
 
