@@ -1,0 +1,6 @@
+# nix build / nixos-rebuild build output symlinks
+result
+result-*
+
+# VM disk images
+*.qcow2
