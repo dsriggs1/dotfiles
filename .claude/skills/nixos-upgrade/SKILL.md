@@ -73,7 +73,7 @@ nix eval --no-write-lock-file --raw .#nixosConfigurations.nixos.config.system.bu
 
 ## Step 4: Research upstream release notes
 
-Fetch these with WebFetch or `curl -s`. Replace `<BR>` with the branch from Step 0 and `<RL>` with the next release without the dot (27.05 → `2705`).
+Fetch these with WebFetch or `curl -sfL` (`-f` makes a missing file an error instead of saving an error page). Replace `<BR>` with the branch from Step 0 and `<RL>` with the next release without the dot (27.05 → `2705`).
 
 **nixpkgs / NixOS** (the notes for the next release accumulate on the development branch during the cycle):
 - NixOS modules: `https://raw.githubusercontent.com/NixOS/nixpkgs/<BR>/nixos/doc/manual/release-notes/rl-<RL>.section.md`
@@ -84,12 +84,28 @@ Fetch these with WebFetch or `curl -s`. Replace `<BR>` with the branch from Step
 - `https://raw.githubusercontent.com/nix-community/home-manager/<BR>/docs/release-notes/rl-<RL>.md`
 - News entries since the locked rev: `modules/misc/news/<YYYY>/<MM>/*.nix`. Each has a `condition` naming the module it applies to; only report entries whose module is used here.
 
-**Other inputs**: use the GitHub compare API on the locked rev versus the branch being tracked (unauthenticated limit: 60 requests/hour, so make one call per input):
+**Other inputs**: use the GitHub API to compare the locked rev with the branch being tracked. Unauthenticated requests are limited to 60 per hour, and this takes two calls per input.
+
+Always use `curl -sL`. GitHub answers a moved or renamed repo with a "Moved Permanently" redirect, and plain `curl -s` returns that notice instead of the data. Filtering that for commits gives empty output, which looks the same as "no changes". Run this per input (bash/zsh-safe):
 ```bash
-curl -s "https://api.github.com/repos/<owner>/<repo>/compare/<locked_rev>...<ref_or_default_branch>" \
-  | jq -r '.commits[] | .commit.message | split("\n")[0]'
+check_input() {  # usage: check_input <name> <owner/repo> <locked_rev> <ref or ->
+  local info full ref cmp
+  info=$(curl -sL "https://api.github.com/repos/$2")
+  full=$(printf '%s\n' "$info" | jq -r '.full_name // empty')
+  if [ -z "$full" ]; then echo "!! $1: repo lookup failed: $(printf '%s\n' "$info" | jq -r '.message // "no response"')"; return; fi
+  if [ "$(echo "$full" | tr A-Z a-z)" != "$(echo "$2" | tr A-Z a-z)" ]; then
+    echo "!! $1: repo MOVED $2 -> $full (update flake.nix URL)"; fi
+  ref=$4; [ "$ref" = "-" ] && ref=$(printf '%s\n' "$info" | jq -r .default_branch)
+  cmp=$(curl -sL "https://api.github.com/repos/$full/compare/$3...$ref")
+  if ! printf '%s\n' "$cmp" | jq -e '.commits' >/dev/null 2>&1; then
+    echo "!! $1: compare FAILED: $(printf '%s\n' "$cmp" | jq -r '.message // "no response"')"; return; fi
+  echo "== $1 ($full @ $ref): $(printf '%s\n' "$cmp" | jq -r '"\(.status) ahead=\(.ahead_by)"')"
+  printf '%s\n' "$cmp" | jq -r '.commits[] | .commit.message | split("\n")[0]'
+}
 ```
-For inputs with no `ref` in `flake.lock`, look up the default branch first (some repos use `trunk`, not `main`): `curl -s https://api.github.com/repos/<owner>/<repo> | jq -r .default_branch`. A `status` of `identical` means the lock is already up to date.
+- The repo lookup also supplies the default branch for inputs with no `ref` in `flake.lock`. Some repos use `trunk`, not `main`.
+- `status` = `identical` means the lock is already at the branch tip.
+- Treat every `!!` line as a finding. A **moved repo** goes in the Step 5 watch list with its new URL. A **failed lookup or compare** (rate limit, deleted repo, force-pushed history) means that input was *not checked*. Say so in the report; never count it as "no changes".
 
 Scan the commit subjects for `breaking`, `BREAKING`, `!:`, `deprecat`, `remove`, `rename`, `drop`, `migrate`, `option`. Also check releases where relevant: `https://api.github.com/repos/<owner>/<repo>/releases?per_page=5`.
 
