@@ -44,6 +44,7 @@
       "/var/lib/systemd/coredump"
       # "/var/lib/expressvpn"
       "/var/lib/gluetun"
+      "/var/lib/tailscale" # Tailscale login; without this every reboot logs it out
       "/var/lib/jellyfin"
       "/var/lib/sonarr"
       "/var/lib/radarr"

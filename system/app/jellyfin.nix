@@ -39,7 +39,7 @@
   ########################################
   services.jellyfin = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false; # home network only — see firewall section below
     user = "jellyfin";
     group = "media";
     dataDir = "/var/lib/jellyfin";
@@ -83,7 +83,7 @@
 
   services.seerr = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false; # home network only — see firewall section below
     # Port 5055 by default
   };
 
@@ -108,12 +108,13 @@
         "--cap-add=NET_ADMIN"
         "--device=/dev/net/tun:/dev/net/tun"
       ];
+      # Published on localhost only. Podman port mappings bypass the NixOS
+      # firewall, so binding to 127.0.0.1 is what keeps these off the network.
+      # Sonarr/Radarr reach qBittorrent via localhost:8080.
       ports = [
-        "8080:8080"
-        "6881:6881"
-        "6881:6881/udp"
-        "9191:9191"
-        "8888:8888"
+        "127.0.0.1:8080:8080" # qBittorrent WebUI
+        "127.0.0.1:9191:9191" # Dispatcharr
+        "127.0.0.1:8888:8888" # HTTP proxy: Firefox browses through the VPN (see firefox.nix)
       ];
       environment = {
         VPN_SERVICE_PROVIDER = "protonvpn";
@@ -161,22 +162,17 @@
   };
 
   ########################################
-  # Firewall (explicitly open the *arr* ports)
+  # Firewall
   ########################################
-  networking.firewall.allowedTCPPorts = [
-    8096 # Jellyfin
-    9696 # Prowlarr
-    7878 # Radarr
-    8989 # Sonarr
-    6767 # Bazarr
-    5055 # Seerr
-    8080 # qBittorrent WebUI
-    6881 # qBittorrent BitTorrent (TCP)
-    9191 # Dispatcharr
-  ];
-  networking.firewall.allowedUDPPorts = [
-    6881 # qBittorrent BitTorrent (DHT/uTP)
-  ];
+  # Jellyfin and Seerr: reachable from the home network only (plus Tailscale,
+  # see system/security/tailscale.nix). The *arr admin UIs, qBittorrent and
+  # Dispatcharr are not opened at all — use them via localhost on this machine.
+  # These rules are inserted before the firewall's final reject rule.
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -p tcp --dport 8096 -s 192.168.1.0/24 -j nixos-fw-accept # Jellyfin
+    iptables -A nixos-fw -p udp --dport 7359 -s 192.168.1.0/24 -j nixos-fw-accept # Jellyfin discovery (Roku)
+    iptables -A nixos-fw -p tcp --dport 5055 -s 192.168.1.0/24 -j nixos-fw-accept # Seerr
+  '';
 
   ########################################
   # Systemd Service Dependencies

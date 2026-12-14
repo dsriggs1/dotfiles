@@ -28,6 +28,7 @@
     ./system/wm/hyprland.nix
     ./system/wm/niri.nix
     ./system/security/sshd.nix
+    ./system/security/tailscale.nix
     (import ./disko/btrfs-subvolumes.nix {device = systemSettings.device;})
     ./system/style/stylix.nix
     ./system/packages.nix
@@ -49,11 +50,16 @@
   #Auto update nix-store at each build
   nix.settings.auto-optimise-store = true;
 
-  # Accept flake configurations automatically (for cachix and other flake-provided settings)
-  nix.settings.accept-flake-config = true;
+  # Only root can change Nix's caches, keys and sandbox settings.
+  # Being a trusted user is effectively passwordless root.
+  nix.settings.trusted-users = ["root"];
 
-  # Allow your user to use binary caches configured in flakes
-  nix.settings.trusted-users = ["root" "sean"];
+  # Binary caches are declared here, system-wide, instead of being
+  # accepted automatically from flakes' nixConfig.
+  nix.settings.substituters = ["https://niri.cachix.org"];
+  nix.settings.trusted-public-keys = [
+    "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
+  ];
 
   # Set the interval for automatic garbage collection (e.g., weekly)
   nix.gc.automatic = true;
