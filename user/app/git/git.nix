@@ -44,4 +44,12 @@
       url."git@github.com:".insteadOf = "https://github.com/";
     };
   };
+
+  # GitHub CLI, used to file issues and PRs from the terminal
+  programs.gh = {
+    enable = true;
+    settings.git_protocol = "ssh"; # match the SSH insteadOf rule above
+    # Git already authenticates to GitHub over SSH; don't add gh as an HTTPS credential helper
+    gitCredentialHelper.enable = false;
+  };
 }
