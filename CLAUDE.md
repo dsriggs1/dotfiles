@@ -277,6 +277,28 @@ Follow conventional commits format:
 - Never force-push to `main`
 - Force-push to feature branches only with approval: `git push --force-with-lease`
 
+### GitHub Issues & PRs (gh CLI)
+
+The GitHub CLI is installed via `programs.gh` in `user/app/git/git.nix` and is already authenticated (account `dsriggs1`, token stored in gnome-keyring, git protocol SSH). Claude can create issues directly:
+
+```bash
+gh issue create --title "<type>(<scope>): <summary>" --body "<details>"
+gh issue list
+gh issue view <number>
+gh issue close <number>
+```
+
+- Run `gh auth status` first. If it reports "Logged in", proceed; do not ask the user to log in again.
+- Creating, commenting on, closing or deleting issues/PRs is outward-facing: confirm the title and body with the user first, unless they explicitly asked for that exact action.
+- Use conventional-commit style titles where it fits, and do not add AI/tool attribution to issue text.
+- If `gh auth status` says "not logged in", check `~/.config/gh/hosts.yml` exists and that gnome-keyring is unlocked. Only then ask the user to re-authenticate.
+- **Re-auth gotcha**: on this system `xdg-open` does not return after launching the browser, so `gh auth login` hangs at "Press Enter to open https://github.com/login/device..." and never saves the token, even after GitHub says "Congratulations". Have the user run (works in nushell):
+  ```bash
+  GH_BROWSER=echo gh auth login -h github.com -p ssh -w --skip-ssh-key
+  ```
+  and open the printed URL manually. If a login is already stuck, killing the child `xdg-open` process (`pgrep -a -P $(pgrep -f 'gh auth login')`) lets it finish.
+- Don't upload SSH keys during `gh auth login`: `~/.ssh/github` is already registered on GitHub (`~/.ssh/id_ed25519` is for a different host).
+
 ### Merge/Rebase Strategy
 
 **For Feature Branches**:
