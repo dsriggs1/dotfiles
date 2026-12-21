@@ -10,7 +10,7 @@ VM_NAME="nixos-vm"
 
 # Memory - Amount of RAM in megabytes (MB)
 # Examples: 1024 = 1GB, 2048 = 2GB, 4096 = 4GB, 8192 = 8GB
-MEMORY=2048
+MEMORY=4096
 
 # vCPUs - Number of virtual CPU cores
 # Recommended: 1-4 for most use cases
@@ -59,8 +59,12 @@ AUTO_CONSOLE=false
 # Options: true, false
 AUTO_INSTALL=true
 
+# Branch to install from - used for both the install.sh download and the
+# config that install.sh clones (must be pushed to GitHub)
+INSTALL_BRANCH="main"
+
 # Install script URL - raw GitHub URL for install.sh
-INSTALL_URL="https://raw.githubusercontent.com/dsriggs1/dotfiles/main/install.sh"
+INSTALL_URL="https://raw.githubusercontent.com/dsriggs1/dotfiles/${INSTALL_BRANCH}/install.sh"
 
 ################################################################################
 # Script execution (no need to edit below this line)
@@ -107,6 +111,7 @@ VIRT_INSTALL_CMD=(
     --disk "size=$DISK_SIZE"
     --cdrom "$ISO_PATH"
     --os-variant "$OS_VARIANT"
+    --boot uefi # config uses GRUB with efiSupport and device = "nodev"
 )
 
 # Add graphics option
@@ -155,9 +160,9 @@ send " console=ttyS0,115200"
 send "\r"
 # Now wait for the installer shell prompt (nixos or root)
 expect -re {(root|nixos)@}
-send "curl -s -o /tmp/install.sh ${INSTALL_URL}\r"
+send "curl -fsSL -o /tmp/install.sh ${INSTALL_URL}\r"
 expect -re {(root|nixos)@}
-send "chmod +x /tmp/install.sh && /tmp/install.sh\r"
+send "chmod +x /tmp/install.sh && BRANCH=${INSTALL_BRANCH} /tmp/install.sh\r"
 interact
 EOF
 
