@@ -22,7 +22,7 @@ VCPUS=2
 
 # Disk Size - Virtual hard drive size in gigabytes (GB)
 # Examples: 10, 20, 50, 100
-DISK_SIZE=50
+DISK_SIZE=120 # full system closure is ~43GB; qcow2 only uses what is written
 
 # ISO Path - Full path to the installation ISO file
 # This must be an existing file on your system
