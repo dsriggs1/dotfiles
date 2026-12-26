@@ -3,6 +3,10 @@
 ################################################################################
 # VM Configuration Parameters
 # Edit these values to customize your VM, then run: ./create-vm.sh
+#
+# The auto-install attaches to the VM's serial console. Detach with Ctrl-]
+# (Ctrl-C is passed through to the VM). Reattach with:
+#   virsh --connect qemu:///session console nixos-vm --force
 ################################################################################
 
 # VM Name - Choose a unique name for your virtual machine
@@ -10,7 +14,7 @@ VM_NAME="nixos-vm"
 
 # Memory - Amount of RAM in megabytes (MB)
 # Examples: 1024 = 1GB, 2048 = 2GB, 4096 = 4GB, 8192 = 8GB
-MEMORY=4096
+MEMORY=8192 # evaluating the full config needs ~8GB (install.sh adds swap if less)
 
 # vCPUs - Number of virtual CPU cores
 # Recommended: 1-4 for most use cases
@@ -150,8 +154,12 @@ if [[ "$AUTO_INSTALL" == true ]]; then
     cat > "$EXPECT_SCRIPT" << EOF
 set timeout 300
 spawn virsh --connect ${CONNECTION} console ${VM_NAME}
-# Wait for GRUB boot countdown on serial, then Tab into edit mode
-expect -re {Automatic boot}
+# Under UEFI the boot menu is graphical; pressing 't' shows the text menu on serial.
+# Then wait for the GRUB boot countdown and Tab into edit mode.
+expect {
+  -re {Press 't'} { send "t"; exp_continue }
+  -re {Automatic boot}
+}
 send "\t"
 # Wait for edit mode to render, go to end of line, append console param
 after 1000

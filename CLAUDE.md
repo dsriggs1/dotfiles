@@ -19,6 +19,9 @@ BRANCH=my-branch ./install.sh   # install from a branch other than main
 Installs come straight from `main`; there is no separate install branch. The script writes
 `/persist/passwords/sean` (required by `users.mutableUsers = false`) and makes a local commit
 with the generated `hardware-configuration.nix`, which should be pushed after first login.
+Installs build without DisplayLink (`systemSettings.displaylink`, set to `false` as an uncommitted
+change), because its driver zip is proprietary and can't be fetched or committed. After first boot:
+`sudo nix-store --add-fixed sha256 <zip>`, `git restore flake.nix`, then rebuild.
 
 ### Rebuild System Configuration
 ```bash

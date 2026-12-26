@@ -1,5 +1,5 @@
 #!/usr/bin/env nix-shell
-#!nix-shell -i bash -p git mkpasswd
+#!nix-shell -i bash -p git mkpasswd btrfs-progs
 # shellcheck shell=bash
 #
 # Install this NixOS configuration onto a blank disk from the NixOS installer ISO.
@@ -15,7 +15,8 @@
 #   4. Writes the user's hashed password to /persist/passwords/<user> (read by system/users.nix)
 #   5. Places the repo at ~/Github/dotfiles on the /home subvolume (survives the root rollback)
 #   6. Generates hardware-configuration.nix, patches the disk device in flake.nix, commits both locally
-#   7. Runs nixos-install from that repo
+#   7. Turns DisplayLink off for this build (driver zip is proprietary; re-enable after first boot)
+#   8. Adds temporary swap if RAM is low, then runs nixos-install from that repo
 
 set -euo pipefail
 trap 'echo "ERROR: install.sh failed at line $LINENO: $BASH_COMMAND" >&2' ERR
@@ -116,8 +117,43 @@ if ! git diff --cached --quiet; then
 fi
 git remote set-url origin "$REPO_SSH_URL"
 
+# DisplayLink's driver zip is proprietary and can't be fetched by Nix, so build the
+# first install without it. Left as an uncommitted change (flakes read the working
+# tree), so `git restore flake.nix` turns it back on after first boot.
+DL_MARKER="install.sh toggles this"
+if [[ $(grep -c "$DL_MARKER" flake.nix) -ne 1 ]]; then
+  echo "Error: expected exactly one line in flake.nix containing '$DL_MARKER'" >&2
+  exit 1
+fi
+sed -i "/$DL_MARKER/ s|displaylink = true|displaylink = false|" flake.nix
+grep -n "$DL_MARKER" flake.nix
+
 # --- 7. Install --------------------------------------------------------------
-nixos-install --root /mnt --flake "$REPO_DEST#$HOSTNAME_ATTR" --no-root-passwd
+# Evaluating this config needs roughly 8 GiB of RAM + swap; the installer has no swap.
+MIN_KB=$((8 * 1024 * 1024))
+mem_plus_swap() { awk '/^(MemTotal|SwapTotal):/ {s += $2} END {print s}' /proc/meminfo; }
+SWAP_PART=/dev/disk/by-partlabel/disk-main-swap
+SWAPFILE=""
+if [[ $(mem_plus_swap) -lt $MIN_KB && -e $SWAP_PART ]] && ! swapon --show=NAME --noheadings | grep -q .; then
+  swapon "$SWAP_PART" || true
+fi
+if [[ $(mem_plus_swap) -lt $MIN_KB ]]; then
+  SWAPFILE=/mnt/swapfile
+  echo "Low memory: adding temporary 8 GiB swap file at $SWAPFILE"
+  btrfs filesystem mkswapfile --size 8g "$SWAPFILE"
+  swapon "$SWAPFILE"
+fi
+
+# Keep build temp files on the target disk, not the installer's RAM-backed /tmp
+mkdir -p /mnt/tmp
+TMPDIR=/mnt/tmp nixos-install --root /mnt --flake "$REPO_DEST#$HOSTNAME_ATTR" --no-root-passwd
+
+# The swap file sits on the root subvolume; the rollback would keep it for 30 days
+if [[ -n $SWAPFILE ]]; then
+  swapoff "$SWAPFILE"
+  rm -f "$SWAPFILE"
+fi
+rm -rf /mnt/tmp
 
 chown -R "$TARGET_UID:$TARGET_GID" "/mnt/home/$TARGET_USER"
 rm -rf "$WORK"
@@ -129,6 +165,11 @@ Installation complete.
   - A local commit holds the generated hardware-configuration.nix and disk device.
     Push it after first login:  cd ~/Github/dotfiles && git push
   - Root login is disabled; use sudo as $TARGET_USER.
+
+DisplayLink (Dell dock) is OFF for this first install. After first login:
+    sudo nix-store --add-fixed sha256 /path/to/displaylink-<version>.zip
+    cd ~/Github/dotfiles && git restore flake.nix
+    sudo nixos-rebuild switch --flake .#$HOSTNAME_ATTR
 
 Remove the installer media and reboot.
 EOF

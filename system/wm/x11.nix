@@ -1,13 +1,17 @@
 {
   pkgs,
   lib,
+  systemSettings,
   ...
 }:
 #xserver nix install xserver
 {
   services.xserver = {
     enable = true;
-    videoDrivers = ["displaylink" "modesetting"];
+    # "displaylink" also enables evdi + the dlm service, needed by the dock under Wayland too
+    videoDrivers =
+      lib.optionals systemSettings.displaylink ["displaylink"]
+      ++ ["modesetting"];
     dpi = 96;
     xkb = {
       layout = "us";
