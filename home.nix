@@ -339,9 +339,9 @@
     4. Click 'Add SSH key'
     5. Test with: ssh -T git@github.com
 
-    After adding to GitHub, update your dotfiles remote:
-      cd ~/Downloads/dotfiles
-      git remote set-url origin git@github.com:YOUR_USERNAME/dotfiles.git
+    After adding to GitHub, push the install's hardware commit
+    (install.sh already set the dotfiles remote to SSH):
+      cd ~/Github/dotfiles && git push
 
     Delete this file after completing setup:
       rm ~/GITHUB_SSH_SETUP.txt
@@ -357,32 +357,54 @@
         fi
   '';
 
-  # Automatically clone GitHub repositories on first setup
-  home.activation.cloneGithubRepos = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    GITHUB_DIR="${userSettings.homeDir}/Github"
+  # Clone missing GitHub repositories after login, once the network is up.
+  # This is a user service rather than a home.activation step: activation runs early
+  # in boot (before the network), and a failed clone there aborted activation before
+  # any config files were linked.
+  systemd.user.services.clone-github-repos = {
+    Unit = {
+      Description = "Clone missing GitHub repositories into ~/Github";
+      # User units can't wait on the system network-online.target; retry every
+      # RestartSec until every repo is cloned (e.g. Wi-Fi set up after first login)
+      StartLimitIntervalSec = 0;
+    };
+    Service = {
+      Type = "oneshot";
+      Restart = "on-failure";
+      RestartSec = 30;
+      Environment = "GIT_TERMINAL_PROMPT=0";
+      ExecStart = toString (pkgs.writeShellScript "clone-github-repos" ''
+        GITHUB_DIR="${userSettings.homeDir}/Github"
+        mkdir -p "$GITHUB_DIR"
 
-    # Ensure directory exists
-    mkdir -p "$GITHUB_DIR"
+        repos=(
+          "https://github.com/dsriggs1/dotfiles.git"
+          "https://github.com/dsriggs1/retrosheet.git"
+          "https://github.com/dsriggs1/Resume.git"
+          "https://github.com/dsriggs1/Baseball_Project.git"
+          "https://github.com/dsriggs1/Rcpp-Library.git"
+        )
 
-    # List of repos to clone
-    repos=(
-      "https://github.com/dsriggs1/dotfiles.git"
-      "https://github.com/dsriggs1/retrosheet.git"
-      "https://github.com/dsriggs1/Resume.git"
-      "https://github.com/dsriggs1/Baseball_Project.git"
-      "https://github.com/dsriggs1/Rcpp-Library.git"
-    )
-
-    for repo in "''${repos[@]}"; do
-      repo_name=$(basename "$repo" .git)
-      if [ ! -d "$GITHUB_DIR/$repo_name" ]; then
-        echo "Cloning $repo_name..."
-        $DRY_RUN_CMD ${pkgs.git}/bin/git clone "$repo" "$GITHUB_DIR/$repo_name"
-      else
-        echo "Repository $repo_name already exists, skipping..."
-      fi
-    done
-  '';
+        failed=0
+        for repo in "''${repos[@]}"; do
+          repo_name=$(basename "$repo" .git)
+          if [ -d "$GITHUB_DIR/$repo_name" ]; then
+            continue
+          fi
+          echo "Cloning $repo_name..."
+          if ! ${pkgs.git}/bin/git clone "$repo" "$GITHUB_DIR/$repo_name.tmp"; then
+            rm -rf "$GITHUB_DIR/$repo_name.tmp"
+            echo "Could not clone $repo_name (will retry)" >&2
+            failed=1
+            continue
+          fi
+          mv "$GITHUB_DIR/$repo_name.tmp" "$GITHUB_DIR/$repo_name"
+        done
+        exit "$failed"
+      '');
+    };
+    Install.WantedBy = ["default.target"];
+  };
 
   home.stateVersion = "23.11";
   programs.home-manager.enable = true;

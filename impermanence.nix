@@ -1,4 +1,8 @@
-{...}: {
+{
+  config,
+  lib,
+  ...
+}: {
   fileSystems."/persist".neededForBoot = true;
 
   # Rotate btrfs root subvolume on each boot; old roots are kept for 30 days
@@ -36,44 +40,46 @@
   };
   environment.persistence."/persist/system" = {
     hideMounts = true;
-    directories = [
-      "/etc/nixos"
-      "/var/log"
-      "/var/lib/bluetooth"
-      "/var/lib/nixos"
-      "/var/lib/systemd/coredump"
-      # "/var/lib/expressvpn"
-      "/var/lib/gluetun"
-      "/var/lib/tailscale" # Tailscale login; without this every reboot logs it out
-      "/var/lib/jellyfin"
-      "/var/lib/sonarr"
-      "/var/lib/radarr"
-      "/var/lib/bazarr"
-      "/var/lib/qBittorrent"
-      "/var/lib/private/prowlarr"
-      "/var/lib/private/jellyseerr"
-      "/var/lib/dispatcharr"
-      "/var/lib/libvirt"
-      "/var/lib/mysql"
-      {
-        directory = "/srv/media";
-        user = "sean";
-        group = "media";
-        mode = "0775";
-      }
-      "/etc/NetworkManager/system-connections"
-      "/data/media/.state"
-      "/data/media/library"
-      # "/home/sean/Downloads"
-      # "/home/sean/Downloads/dotfiles"
-
-      {
+    directories =
+      [
+        "/etc/nixos"
+        "/var/log"
+        "/var/lib/bluetooth"
+        "/var/lib/nixos"
+        "/var/lib/systemd/coredump"
+        # "/var/lib/expressvpn"
+        "/var/lib/gluetun"
+        "/var/lib/tailscale" # Tailscale login; without this every reboot logs it out
+        "/var/lib/jellyfin"
+        "/var/lib/sonarr"
+        "/var/lib/radarr"
+        "/var/lib/bazarr"
+        "/var/lib/qBittorrent"
+        "/var/lib/private/prowlarr"
+        "/var/lib/private/jellyseerr"
+        "/var/lib/dispatcharr"
+        "/var/lib/libvirt"
+        "/var/lib/mysql"
+        {
+          directory = "/srv/media";
+          user = "sean";
+          group = "media";
+          mode = "0775";
+        }
+        "/etc/NetworkManager/system-connections"
+        "/data/media/.state"
+        "/data/media/library"
+        # "/home/sean/Downloads"
+        # "/home/sean/Downloads/dotfiles"
+      ]
+      # The colord user only exists when colord is enabled; persisting it otherwise
+      # fails the activation on fresh installs (chown: invalid user)
+      ++ lib.optional config.services.colord.enable {
         directory = "/var/lib/colord";
         user = "colord";
         group = "colord";
         mode = "u=rwX,g=rX,o=";
-      }
-    ];
+      };
     files = [
       "/etc/machine-id"
       #      "/etc/systemd/system/expressvpn.service"

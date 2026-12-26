@@ -160,6 +160,9 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "backup";
+          # Replace an old .backup instead of failing activation (e.g. files KDE
+          # created on first login before home-manager had run)
+          home-manager.overwriteBackup = true;
           home-manager.sharedModules = [
             nixvim.homeModules.nixvim
             inputs.plasma-manager.homeModules.plasma-manager
