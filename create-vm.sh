@@ -3,6 +3,10 @@
 ################################################################################
 # VM Configuration Parameters
 # Edit these values to customize your VM, then run: ./create-vm.sh
+#
+# The auto-install attaches to the VM's serial console. Detach with Ctrl-]
+# (Ctrl-C is passed through to the VM). Reattach with:
+#   virsh --connect qemu:///session console nixos-vm --force
 ################################################################################
 
 # VM Name - Choose a unique name for your virtual machine
@@ -10,7 +14,7 @@ VM_NAME="nixos-vm"
 
 # Memory - Amount of RAM in megabytes (MB)
 # Examples: 1024 = 1GB, 2048 = 2GB, 4096 = 4GB, 8192 = 8GB
-MEMORY=2048
+MEMORY=8192 # evaluating the full config needs ~8GB (install.sh adds swap if less)
 
 # vCPUs - Number of virtual CPU cores
 # Recommended: 1-4 for most use cases
@@ -18,7 +22,7 @@ VCPUS=2
 
 # Disk Size - Virtual hard drive size in gigabytes (GB)
 # Examples: 10, 20, 50, 100
-DISK_SIZE=50
+DISK_SIZE=120 # full system closure is ~43GB; qcow2 only uses what is written
 
 # ISO Path - Full path to the installation ISO file
 # This must be an existing file on your system
@@ -59,8 +63,12 @@ AUTO_CONSOLE=false
 # Options: true, false
 AUTO_INSTALL=true
 
+# Branch to install from - used for both the install.sh download and the
+# config that install.sh clones (must be pushed to GitHub)
+INSTALL_BRANCH="main"
+
 # Install script URL - raw GitHub URL for install.sh
-INSTALL_URL="https://raw.githubusercontent.com/dsriggs1/dotfiles/main/install.sh"
+INSTALL_URL="https://raw.githubusercontent.com/dsriggs1/dotfiles/${INSTALL_BRANCH}/install.sh"
 
 ################################################################################
 # Script execution (no need to edit below this line)
@@ -107,6 +115,7 @@ VIRT_INSTALL_CMD=(
     --disk "size=$DISK_SIZE"
     --cdrom "$ISO_PATH"
     --os-variant "$OS_VARIANT"
+    --boot uefi # config uses GRUB with efiSupport and device = "nodev"
 )
 
 # Add graphics option
@@ -145,8 +154,12 @@ if [[ "$AUTO_INSTALL" == true ]]; then
     cat > "$EXPECT_SCRIPT" << EOF
 set timeout 300
 spawn virsh --connect ${CONNECTION} console ${VM_NAME}
-# Wait for GRUB boot countdown on serial, then Tab into edit mode
-expect -re {Automatic boot}
+# Under UEFI the boot menu is graphical; pressing 't' shows the text menu on serial.
+# Then wait for the GRUB boot countdown and Tab into edit mode.
+expect {
+  -re {Press 't'} { send "t"; exp_continue }
+  -re {Automatic boot}
+}
 send "\t"
 # Wait for edit mode to render, go to end of line, append console param
 after 1000
@@ -155,9 +168,9 @@ send " console=ttyS0,115200"
 send "\r"
 # Now wait for the installer shell prompt (nixos or root)
 expect -re {(root|nixos)@}
-send "curl -s -o /tmp/install.sh ${INSTALL_URL}\r"
+send "curl -fsSL -o /tmp/install.sh ${INSTALL_URL}\r"
 expect -re {(root|nixos)@}
-send "chmod +x /tmp/install.sh && /tmp/install.sh\r"
+send "chmod +x /tmp/install.sh && BRANCH=${INSTALL_BRANCH} /tmp/install.sh\r"
 interact
 EOF
 

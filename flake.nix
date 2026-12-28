@@ -87,6 +87,10 @@
       profile = "personal"; # select a profile defined from my profiles directory
       locale = "en_US.UTF-8"; # select locale
       device = "/dev/nvme0n1"; # disk device - install.sh auto-detects and patches this
+      # DisplayLink (Dell dock): evdi, dlm service and udev rules. Its driver zip is
+      # proprietary and must be added by hand: sudo nix-store --add-fixed sha256 <zip>
+      # install.sh sets this to false (uncommitted) for the first install; restore after first boot.
+      displaylink = true; # install.sh toggles this
     };
 
     userSettings = {
@@ -156,6 +160,9 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "backup";
+          # Replace an old .backup instead of failing activation (e.g. files KDE
+          # created on first login before home-manager had run)
+          home-manager.overwriteBackup = true;
           home-manager.sharedModules = [
             nixvim.homeModules.nixvim
             inputs.plasma-manager.homeModules.plasma-manager

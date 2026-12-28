@@ -10,9 +10,18 @@ This is a NixOS configuration repository using flakes, home-manager, and nixvim.
 
 ### Initial System Installation
 ```bash
-# Run the installation script (sets up disk partitioning with disko and clones repo)
-./install.sh
+# Run from the NixOS installer ISO. Clones the repo, partitions with disko, prompts
+# for the user password, and installs to ~/Github/dotfiles on the target.
+./install.sh                    # auto-detect disk (asks for confirmation)
+./install.sh /dev/nvme0n1       # explicit disk
+BRANCH=my-branch ./install.sh   # install from a branch other than main
 ```
+Installs come straight from `main`; there is no separate install branch. The script writes
+`/persist/passwords/sean` (required by `users.mutableUsers = false`) and makes a local commit
+with the generated `hardware-configuration.nix`, which should be pushed after first login.
+Installs build without DisplayLink (`systemSettings.displaylink`, set to `false` as an uncommitted
+change), because its driver zip is proprietary and can't be fetched or committed. After first boot:
+`sudo nix-store --add-fixed sha256 <zip>`, `git restore flake.nix`, then rebuild.
 
 ### Rebuild System Configuration
 ```bash
@@ -129,7 +138,7 @@ When modifying configurations:
 2. If change performs terminal command claude should test that the command works first in terminal before modifying the .nix file.
 3. Test the configuration with `sudo nixos-rebuild test --flake .#nixos`
 4. If successful, switch with `sudo nixos-rebuild switch --flake .#nixos`
-5. Commit changes to git (currently on `install` branch)
+5. Commit changes to git (on `main` or a feature branch)
 
 ## Notes
 
