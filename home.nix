@@ -169,6 +169,8 @@
     ];
 
   home.file.".claude/settings.json".text = builtins.toJSON {
+    # Keep session transcripts for a year (default 30 days) so usage history survives.
+    cleanupPeriodDays = 365;
     mcpServers = {
       nixos = {
         command = "mcp-nixos";
