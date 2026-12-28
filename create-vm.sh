@@ -26,7 +26,7 @@ DISK_SIZE=120 # full system closure is ~43GB; qcow2 only uses what is written
 
 # ISO Path - Full path to the installation ISO file
 # This must be an existing file on your system
-ISO_PATH="/home/sean/Downloads/isos/nixos-minimal-25.11.3695.d03088749a11-x86_64-linux.iso"
+ISO_PATH="/home/sean/Downloads/isos/nixos-minimal.iso"
 
 # OS Variant - Operating system type (helps optimize VM settings)
 # Examples: nixos-unknown, ubuntu22.04, debian11, fedora37, win10, generic
