@@ -38,6 +38,12 @@
       umount /btrfs_tmp
     '';
   };
+  # impermanence copies each persisted parent's mode onto the live path at every
+  # activation. /persist/.../var/lib/private is created 0755, which would reset
+  # /var/lib/private to 0755, and systemd then refuses to start DynamicUser
+  # services (ollama) on `switch`. Keep the persistent copy at the 0700 systemd needs.
+  systemd.tmpfiles.rules = ["z /persist/system/var/lib/private 0700 root root -"];
+
   environment.persistence."/persist/system" = {
     hideMounts = true;
     directories =
@@ -57,6 +63,7 @@
         "/var/lib/qBittorrent"
         "/var/lib/private/prowlarr"
         "/var/lib/private/jellyseerr"
+        "/var/lib/private/ollama" # Pulled models (several GB); re-downloading every boot is wasteful
         "/var/lib/dispatcharr"
         "/var/lib/libvirt"
         "/var/lib/mysql"

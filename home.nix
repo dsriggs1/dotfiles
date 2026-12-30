@@ -29,6 +29,7 @@
     ./user/app/kanshi/kanshi.nix
     ./user/app/backup/rsync.nix
     ./user/app/dms/dms.nix
+    ./user/app/opencode/opencode.nix
   ];
 
   home.username = userSettings.username;
@@ -102,7 +103,7 @@
       # git - installed via programs.git in ./user/app/git/git.nix
       alejandra # Nix formatter
       nil # Nix LSP
-      opencode # AI coding agent
+      # opencode - installed via programs.opencode in ./user/app/opencode/opencode.nix
       R
       rstudio
       tmuxinator # Config only in ./user/app/tmux/tmuxinator.nix
